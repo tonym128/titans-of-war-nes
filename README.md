@@ -17,6 +17,7 @@ Download the ROM from [Releases](https://github.com/tonym128/titans-of-war-nes/r
   neighbouring cover; **up** advances and **down** falls back. **A** blind-fires (inaccurate, half damage).
 * **SELECT**: next weapon. The **sword** cuts down a charging champion and parries shots mid-swing.
 * Headshots do double damage. Champions hide, peek out to fire bursts, flank to new cover and charge.
+  Dash sideways or back to dodge a charge; dashing forward runs straight into it.
 
 | Arena | Champions | Weapons for Varro |
 |---|---|---|

@@ -66,7 +66,7 @@ def until(state, press=None, limit=2000):
             m.tap(press, 2, 2)
         else:
             m.step(1)
-    raise SystemExit(f'never reached state {state}')
+    raise SystemExit(f'never reached state {state} (at state {st()}, champ {m.ram("champ")}, result_win {m.ram("result_win")}, p_hp {m.ram("p_hp")}, e_hp {m.ram("e_hp_lo")})')
 
 
 def bot(frames, dash_every=0, swap_every=0, shots_prefix=None):
@@ -107,6 +107,21 @@ def bot(frames, dash_every=0, swap_every=0, shots_prefix=None):
         m.hold(btn)
         m.step(1)
     m.hold([])
+
+
+def win_duel():
+    """Finish the current duel as a win, retrying if the clip ended in a loss."""
+    for _ in range(200):
+        s = st()[0]
+        if s == 4:
+            m.set_ram('e_hp_lo', 1); m.set_ram('e_hp_hi', 0); m.set_ram('p_hp', 100)
+            bot(60)
+        elif s == 5 and st()[1] >= 1 and m.ram('result_win') == 1:
+            return
+        else:
+            m.tap('START', 2, 2)
+            m.step(30)
+    raise SystemExit('could not win the duel')
 
 
 def to_fight(champ):
@@ -151,11 +166,8 @@ for champ, name, dash, swap in ((0, 'tomb', 150, 0), (4, 'desert', 200, 500), (9
     shot(f'fight_{name}')
     stop(name)
     # finish the duel quickly
-    m.set_ram('e_hp_lo', 4); m.set_ram('e_hp_hi', 0)
-    bot(60 * 30)
-    if st()[0] == 4:
-        m.set_ram('p_hp', 0)
-    until(5)
+    # (win it: a loss correctly sends Varro back to retry the same duel)
+    win_duel()
     m.step(80)
     shot(f'result_{name}')
     m.tap('START', 2, 2)
@@ -165,14 +177,7 @@ until(2, press='START')
 m.set_ram('champ', 9)
 m.tap('START', 2, 2)
 until(3); m.tap('START', 2, 2); until(4)
-m.set_ram('e_hp_lo', 1)
-m.set_ram('e_hp_hi', 0)
-for _ in range(60):                 # win this one: keep Varro standing
-    m.set_ram('p_hp', 100)
-    bot(60)
-    if st()[0] != 4:
-        break
-until(5); m.step(30)
+win_duel(); m.step(30)
 until(6, press='START', limit=1500)
 start(); m.step(60 * 14); stop('ending')
 shot('ending')
