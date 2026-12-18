@@ -7,7 +7,7 @@ three pre-rendered 3D arenas to decide who rules the dust world of **Unabarii**.
 > crown world Unabarii was crushed to dust. The Unbar do not breed kings: they take them,
 > from the barbarian worlds they conquered. Ten champions. One throne. Only one can survive.
 
-Website: https://tonym128.github.io/titans-of-war-nes/ (built from `docs/`).
+Website: https://tonym128.github.io/titans-of-war-nes/ (built from `docs/`). You can play the ROM right on the site: `docs/play.html` runs it in [EmulatorJS](https://emulatorjs.org) (FCEUmm core).
 Download the ROM from [Releases](https://github.com/tonym128/titans-of-war-nes/releases).
 
 ## Play

@@ -115,3 +115,19 @@
     document.querySelectorAll("video[controls]").forEach(o => { if (o !== v) o.pause(); });
   }));
 })();
+
+// ---- in-browser emulator: load EmulatorJS only when asked ----
+(() => {
+  const start = document.getElementById("emu-start");
+  if (!start) return;
+  start.addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.src = "play.html";
+    f.title = "Titans of War running in an NES emulator";
+    f.allow = "autoplay; fullscreen; gamepad";
+    f.allowFullscreen = true;
+    start.replaceWith(f);
+    document.querySelectorAll("video").forEach(v => { if (v.controls) v.pause(); });
+    f.addEventListener("load", () => f.focus({ preventScroll: true }));
+  });
+})();

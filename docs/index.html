@@ -22,7 +22,7 @@
 <nav class="top" aria-label="Sections">
   <a class="brand" href="#top"><img src="img/icon.png" width="28" height="28" alt="">Titans of War</a>
   <div class="links">
-    <a href="#saga">Saga</a><a href="#play">Gameplay</a><a href="#arsenal">Arsenal</a><a href="#ladder">Ladder</a><a href="#arenas">Arenas</a><a href="#tech">Tech</a>
+    <a href="#arcade">Play</a><a href="#saga">Saga</a><a href="#play">Gameplay</a><a href="#arsenal">Arsenal</a><a href="#ladder">Ladder</a><a href="#arenas">Arenas</a><a href="#tech">Tech</a>
   </div>
   <a class="btn small" href="rom/titans_of_war.nes" download>Get the ROM</a>
 </nav>
@@ -38,6 +38,7 @@
       across a ruined tomb, a desert of glass and a mountain's spine. The Unbar are watching. Only one can rule.</p>
     <div class="cta">
       <a class="btn" href="rom/titans_of_war.nes" download>Download the ROM</a>
+      <a class="btn ghost" href="#arcade">Play in your browser</a>
       <a class="btn ghost" href="#trailer">Watch the trailer</a>
     </div>
   </div>
@@ -57,6 +58,21 @@
   <div class="screen big">
     <video src="video/trailer.mp4" poster="img/shot_tomb_1.png" controls preload="none" playsinline></video>
   </div>
+</section>
+
+<section class="arcade" id="arcade">
+  <h2 class="slash">Play it now</h2>
+  <p class="sub">No emulator to install. The real ROM runs right here in your browser, MMC5 and all. Click in, then fight.</p>
+  <div class="screen big emu" id="emu">
+    <button type="button" class="emu-start" id="emu-start">
+      <img src="img/shot_tomb_1.png" width="512" height="480" alt="" loading="lazy">
+      <span class="btn">&#9654; Insert cartridge</span>
+    </button>
+  </div>
+  <dl class="controls keys">
+    <dt>Arrows</dt><dd>D-pad</dd><dt>X (hold)</dt><dd>B: aim</dd><dt>Z</dt><dd>A: fire</dd><dt>V</dt><dd>SELECT: weapon</dd><dt>Enter</dt><dd>START</dd>
+  </dl>
+  <p class="rel">Gamepads work too, and phones get on-screen buttons. Keys can be remapped from the emulator's menu bar. Runs on <a href="https://emulatorjs.org">EmulatorJS</a> with the FCEUmm core.</p>
 </section>
 
 <section class="saga" id="saga">

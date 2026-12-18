@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Play Titans of War</title>
+<link rel="icon" href="img/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #game { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<script>
+  // EmulatorJS with the FCEUmm core, which handles MMC5 (ExGrafix, 1 MiB CHR, scanline IRQ).
+  // Pinned to a release so a CDN update can't break the page.
+  window.EJS_player = "#game";
+  window.EJS_core = "nes";
+  window.EJS_gameName = "Titans of War";
+  window.EJS_gameUrl = "rom/titans_of_war.nes";
+  window.EJS_pathtodata = "https://cdn.emulatorjs.org/4.2.3/data/";
+  window.EJS_startOnLoaded = true;
+  window.EJS_color = "#ff7a1a";
+  window.EJS_backgroundColor = "#000";
+  window.EJS_disableDatabases = true;
+</script>
+<script src="https://cdn.emulatorjs.org/4.2.3/data/loader.js"></script>
+</body>
+</html>
