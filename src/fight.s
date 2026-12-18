@@ -258,8 +258,9 @@ fight_play:
 
 ; ---------------------------------------------------------------------
 ; Cover dash: a camera whip instead of a fade.
-; The old view pans away (sideways for left/right; diagonally down-left for
-; forward and up-left for back, following the lane's perspective) while
+; The old view pans away (sideways for left/right; for forward along the
+; line from the lane's vanishing point through Varro, down-left, and the
+; exact reverse for back) while
 ; Varro sprints, the new view loads during the one blank moment, then
 ; pans in and Varro slides into cover with a small landing shake.
 ; The pan is a mid-frame XY scroll split under the HUD; the MMC5 maps
@@ -421,25 +422,30 @@ pan_set_out:
     lsr a
     sta p_dx
     jmp run_bob
-@fwd:                       ; picture slides down-left, Varro holds his spot
-    lda tmp0
+@fwd:                       ; picture streams down-left, away from the lane's
+    lda tmp0                ; vanishing point; Varro holds his spot
     sta pan_y
-    jsr three_q
+    jsr persp_x
     jmp neg_to_x
-@back:                      ; picture slides up-left
+@back:                      ; exact reverse: up-right
     lda tmp0
     jsr neg_to_y
-    jsr three_q
-    jmp neg_to_x
+    jsr persp_x
+    sta pan_x
+    rts
 
-; A = 3/4 of tmp0
-three_q:
+; A = tmp0 * slope >> 8: the sideways part of a forward/back pan, so the
+; picture moves along the line from the focus of expansion through Varro
+; (from tools/render_arenas.c's camera: dx/dy = 0.69 on the flat arenas,
+; 0.60 up the mountain slope).
+persp_slope: .byte 176, 176, 154
+persp_x:
     lda tmp0
-    lsr a
-    sta tmp1
-    lsr a
-    clc
-    adc tmp1
+    sta MMC5_MUL_A
+    ldx arena
+    lda persp_slope,x
+    sta MMC5_MUL_B
+    lda MMC5_MUL_B          ; high byte of the product
     rts
 
 ; A = remaining offset 200..0; the new view arrives from the far side
@@ -477,15 +483,14 @@ pan_set_in:
 @fwd:                       ; new picture arrives from the up-right
     lda tmp0
     jsr neg_to_y
-    jsr three_q
+    jsr persp_x
     sta pan_x
     rts
-@back:                      ; new picture arrives from the down-right
+@back:                      ; new picture arrives from the down-left
     lda tmp0
     sta pan_y
-    jsr three_q
-    sta pan_x
-    rts
+    jsr persp_x
+    jmp neg_to_x
 
 run_bob:
     lda p_state
