@@ -165,9 +165,14 @@ until(2, press='START')
 m.set_ram('champ', 9)
 m.tap('START', 2, 2)
 until(3); m.tap('START', 2, 2); until(4)
-m.set_ram('e_hp_lo', 4)
-bot(60 * 20)
-until(5); m.step(30); m.tap('START', 2, 2)
-until(6, press=None, limit=600)
+m.set_ram('e_hp_lo', 1)
+m.set_ram('e_hp_hi', 0)
+for _ in range(60):                 # win this one: keep Varro standing
+    m.set_ram('p_hp', 100)
+    bot(60)
+    if st()[0] != 4:
+        break
+until(5); m.step(30)
+until(6, press='START', limit=1500)
 start(); m.step(60 * 14); stop('ending')
 shot('ending')

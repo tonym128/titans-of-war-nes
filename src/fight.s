@@ -1463,22 +1463,29 @@ es_tbl:
     .word e_hide, e_alert, e_expose, e_move, e_charge, e_strike, e_hit, e_ko
 
 ; Pointer to the projection record for node A in the current view -> ptr1
+; ptr1 = $A000 + view_id * 288 + node * 48 (6 records of 48 bytes per view)
+NREC_OCC = 32               ; record offset: occlusion row, exposed spot
+NREC_POCC = 33              ;   ...then one per charge-path step
 node_rec:
-    sta tmp0
-    lda view_id
-    sta MMC5_MUL_A
-    lda #192
-    sta MMC5_MUL_B
-    lda tmp0
     asl a
     asl a
     asl a
     asl a
+    sta tmp0                ; node * 16
     asl a
     clc
-    adc MMC5_MUL_A
+    adc tmp0
+    sta tmp0                ; node * 48
+    lda view_id
+    sta MMC5_MUL_A
+    lda #32
+    sta MMC5_MUL_B
+    lda MMC5_MUL_A          ; view * 32
+    clc
+    adc tmp0
     sta ptr1
     lda MMC5_MUL_B
+    adc view_id             ; + view * 256
     adc #$A0
     sta ptr1+1
     rts
@@ -1799,14 +1806,19 @@ enemy_place:
     ldy #$06
     lda (ptr1),y
     sta e_cover_y
+    lda #$FF
+    sta e_occ
     lda e_state
     cmp #ES_MOVE
     beq @moving
     cmp #ES_HIDE
     bne @exposed
-    ldy #$03
+    ldy #$03                ; crouched: his own cover line does the hiding
     jmp @read
 @exposed:
+    ldy #NREC_OCC
+    lda (ptr1),y
+    sta e_occ
     ldy #$00
 @read:
     lda (ptr1),y
@@ -1830,6 +1842,12 @@ enemy_place:
 @path:
     lda e_node
     jsr node_rec
+    lda e_step
+    clc
+    adc #NREC_POCC
+    tay
+    lda (ptr1),y
+    sta e_occ
     lda e_step
     asl a
     adc e_step
@@ -2261,6 +2279,19 @@ draw_enemy:
     cmp e_cover_y
     jcs @done
 @rowok:
+    ; nearer scenery: rows mostly below the occlusion line stay hidden
+    lda tmp7
+    bne @rowvis
+    lda e_occ
+    cmp #$FF
+    beq @rowvis
+    lda tmp6
+    clc
+    adc #$08
+    jcs @done
+    cmp e_occ
+    jcs @done
+@rowvis:
     lda tmp4
     sta cell_x
     lda tmp5

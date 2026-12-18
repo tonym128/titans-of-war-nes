@@ -542,6 +542,33 @@ typedef struct {
 
 static Render g_r;
 
+/* Occlusion line for a champion standing with his feet at world point `feet`:
+ * scan the rendered depth buffer up from his feet, over the middle of his
+ * width, while most of it is scenery clearly nearer than he is. Returns the
+ * topmost such screen row (the NES hides sprite rows below it), or 255 if
+ * nothing nearer covers his feet. */
+static int occlusion_line(const Camera *c, Vec3 feet) {
+    float fx, fy, hx, hy;
+    float ze = project(c, feet, &fx, &fy);
+    if (ze <= 0.5f) return 255;
+    project(c, vadd(feet, v3(0, 0, ENEMY_H)), &hx, &hy);
+    float hw = FOCAL * 0.28f / ze;                  /* middle of the body */
+    int x0 = (int)((fx - hw) * SS), x1 = (int)((fx + hw) * SS);
+    if (x0 < 0) x0 = 0;
+    if (x1 > SS_W - 1) x1 = SS_W - 1;
+    if (x1 <= x0) return 255;
+    int line = 255;
+    for (int y = (int)(fy * SS) - SS; y >= (int)(hy * SS) && y >= 0; y--) {
+        if (y >= SS_H) continue;
+        int occ = 0;
+        for (int x = x0; x <= x1; x++)
+            if (g_r.z[y * SS_W + x] < ze - 0.6f) occ++;
+        if (occ * 2 <= (x1 - x0 + 1)) break;
+        line = y / SS;
+    }
+    return line;
+}
+
 typedef struct { Vec3 c; Vec3 w; Vec3 n; } CVert;   /* camera space, world pos, normal */
 
 static void shade_px(int idx, const Tri *tr, Vec3 wp, Vec3 n, float depth, const Camera *cam) {
@@ -902,8 +929,8 @@ int main(void) {
                 project(&cam, vadd(cv, v3(0, 0, ENEMY_H)), &mx, &my);
                 /* Cover top: front edge of the cover piece, 1 m up (crouched heads show above it) */
                 project(&cam, v3(cv.x, cv.y - 1.45f, ground_z(cv.x, cv.y - 1.0f) + 1.0f), &tx, &ty);
-                fprintf(js, "%s{\"ex\":%.1f,\"ey\":%.1f,\"eh\":%.1f,\"nx\":%.1f,\"ny\":%.1f,\"nh\":%.1f,\"cy\":%.1f,\"d\":%.2f,\"path\":[",
-                        n ? "," : "", fx, fy, fy - hy, nx, ny, ny - my, ty, dz);
+                fprintf(js, "%s{\"ex\":%.1f,\"ey\":%.1f,\"eh\":%.1f,\"nx\":%.1f,\"ny\":%.1f,\"nh\":%.1f,\"cy\":%.1f,\"d\":%.2f,\"eo\":%d,\"path\":[",
+                        n ? "," : "", fx, fy, fy - hy, nx, ny, ny - my, ty, dz, occlusion_line(&cam, e));
                 /* Charge path: from the exposed spot to just in front of the player */
                 Vec3 goal = v3(COL_X[col] + 0.2f, ROW_Y[row] + 2.6f, ground_z(COL_X[col], ROW_Y[row] + 2.6f));
                 for (int s = 0; s < CHARGE_STEPS; s++) {
@@ -913,7 +940,7 @@ int main(void) {
                     float px_, py_, qx, qy;
                     project(&cam, p, &px_, &py_);
                     project(&cam, vadd(p, v3(0, 0, ENEMY_H)), &qx, &qy);
-                    fprintf(js, "%s[%.1f,%.1f,%.1f]", s ? "," : "", px_, py_, py_ - qy);
+                    fprintf(js, "%s[%.1f,%.1f,%.1f,%d]", s ? "," : "", px_, py_, py_ - qy, occlusion_line(&cam, p));
                 }
                 fprintf(js, "]}");
             }

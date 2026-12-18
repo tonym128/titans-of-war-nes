@@ -506,6 +506,7 @@ def main():
     open("gen/chr.bin", "wb").write(chr_rom)
 
     # ---- Projections ----
+    PROJ_REC = 48               # bytes per champion spot per view (6 per view)
     proj = bytearray()
 
     def sz(h):
@@ -520,10 +521,15 @@ def main():
                 rec = [int(max(0, min(255, round(ex_)))), int(max(0, min(239, round(ey)))), sz(eh),
                        int(max(0, min(255, round(nx)))), int(max(0, min(239, round(ny)))), sz(nh),
                        int(max(0, min(239, round(nd["cy"])))), vis]
-                for (px, py, ph) in nd["path"]:
+                for (px, py, ph, _) in nd["path"]:
                     rec += [int(max(0, min(255, round(px)))), int(max(0, min(239, round(py)))), sz(ph)]
-                assert len(rec) == 32
+                # occlusion lines (screen row below which nearer scenery hides
+                # the champion; 255 = none): exposed spot, then each charge step
+                rec += [nd["eo"]] + [st[3] for st in nd["path"]]
+                rec += [0] * (PROJ_REC - len(rec))
+                assert len(rec) == PROJ_REC
                 proj.extend(rec)
+    assert len(proj) <= 8192, len(proj)
     proj.extend(b"\x00" * (8192 - len(proj)))
     open("gen/proj.bin", "wb").write(proj)
 

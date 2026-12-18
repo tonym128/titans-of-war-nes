@@ -232,6 +232,7 @@ e_tx:           .res 1      ; run target (screen)
 e_ty:           .res 1
 e_ox:           .res 1      ; run origin
 e_oy:           .res 1
+e_occ:          .res 1      ; screen row below which scenery hides him (255 none)
 e_cover_y:      .res 1
 e_vis:          .res 1
 fight_end:      .res 1
