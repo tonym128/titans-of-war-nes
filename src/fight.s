@@ -86,6 +86,7 @@ fight_init:
     lda #$00
     sta view_row
     sta p_state
+    sta result_win
     sta mv_t
     sta p_dx
     sta p_dy
@@ -629,13 +630,36 @@ mv_swap:
     ; a flank in progress snaps to its new cover
     lda e_state
     cmp #ES_MOVE
-    bne @nm
+    bne @chk_charge
     lda e_tx
     sta e_node
     lda #ES_HIDE
     sta e_state
     lda #30
     sta e_timer
+    jmp @nm
+@chk_charge:
+    ; a charge/strike misses if Varro moves away, but hits if he runs into it
+    cmp #ES_CHARGE
+    beq @charging
+    cmp #ES_STRIKE
+    bne @nm
+    lda e_timer
+    cmp #$09                ; blow already landed (follow-through): just reset
+    bcc @evade
+@charging:
+    lda mv_dir
+    cmp #MV_FWD
+    bne @evade
+    lda #ES_STRIKE
+    sta e_state
+    lda #$07
+    sta e_step
+    lda #$09
+    sta e_timer
+    jmp @nm
+@evade:
+    jsr go_hide
 @nm:
     ldx #NUM_SHOTS - 1
     lda #$00
@@ -1427,6 +1451,8 @@ player_damage:
     bne @alive
     lda #PS_KO
     sta p_state
+    lda #$00
+    sta result_win
     lda #SFX_EJECT
     jmp play_sfx
 @alive:
@@ -1733,8 +1759,8 @@ e_ko:
     rts
 @win:
     lda p_state
-    cmp #PS_WIN
-    beq @r
+    cmp #PS_KO
+    bcs @r
     lda #PS_WIN
     sta p_state
     lda #$01
@@ -1886,7 +1912,7 @@ draw_cross:
 @d:
     lda #$01
     sta tmp0
-    lda #$03
+    lda #$01                ; sprite palette 1: black border + light grey reticle
     sta tmp1
     ldx cross_x
     lda cross_y

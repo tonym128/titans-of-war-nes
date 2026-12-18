@@ -156,6 +156,30 @@ def main():
     m.set_ram("p_hp", 100)
     m.step(5)
 
+    print("Charge evasion vs running into a charge")
+    # Sideways dash dodges a charge
+    m.set_ram("e_state", 4)   # ES_CHARGE
+    m.set_ram("e_step", 3)
+    m.set_ram("e_timer", 7)
+    dash(m, "RIGHT", 50)
+    check(m.ram("e_state") != 4 and m.ram("e_state") != 5 and m.ram("p_hp") == 100,
+          f"dashing RIGHT stops an enemy charge (e_state={m.ram('e_state')}, hp={m.ram('p_hp')})")
+    # Falling back dodges a charge
+    m.set_ram("e_state", 4)   # ES_CHARGE
+    m.set_ram("e_step", 3)
+    m.set_ram("e_timer", 7)
+    dash(m, "DOWN", 50)
+    check(m.ram("e_state") != 4 and m.ram("e_state") != 5 and m.ram("p_hp") == 100,
+          f"dashing DOWN stops an enemy charge (e_state={m.ram('e_state')}, hp={m.ram('p_hp')})")
+    # Running forward into a charge still gets hit
+    m.set_ram("e_state", 4)   # ES_CHARGE
+    m.set_ram("e_step", 2)
+    m.set_ram("e_timer", 7)
+    dash(m, "UP", 50)
+    check(m.ram("p_hp") < 100, f"dashing UP into a charge still hits Varro (hp={m.ram('p_hp')})")
+    m.set_ram("p_hp", 100)
+    m.step(5)
+
     print("Duel 1 (bot)")
     hp0 = m.ram("e_hp_lo") + 256 * m.ram("e_hp_hi")
     bot_fight(m, 60 * 90)
@@ -171,7 +195,8 @@ def main():
 
     print("Ladder to the end (champions weakened)")
     arenas = set()
-    for c in range(10):
+    tested_loss = False
+    for c in range(12):
         if m.ram("game_state") == ST_RESULT:
             m.tap("START")
         if not wait_state(m, ST_FIGHT, 1500, press="START"):
@@ -180,6 +205,28 @@ def main():
         champ = m.ram("champ")
         arenas.add(m.ram("arena"))
         m.step(30)
+        if not tested_loss and champ >= 1:
+            tested_loss = True
+            print("Losing after a win")
+            cont0 = m.ram("continues")
+            m.set_ram("p_hp", 1)
+            m.hold(["B"])
+            for _ in range(60 * 30):
+                m.step(1)
+                if m.ram("game_state") == ST_RESULT:
+                    break
+            m.hold([])
+            check(m.ram("game_state") == ST_RESULT, "KO reaches the result screen")
+            check(m.ram("result_win") == 0, "losing after a win sets result_win = 0")
+            m.step(45)
+            m.tap("START")
+            check(wait_state(m, ST_VS, 300), "loss retries via VS screen")
+            check(m.ram("champ") == champ and m.ram("continues") == cont0 + 1,
+                  f"loss stays on champion {champ} and increments continues")
+            if not wait_state(m, ST_FIGHT, 900, press="START"):
+                check(False, f"retry fight {champ}")
+                break
+            m.step(30)
         shot(m, f"champ{champ}")
         m.set_ram("e_hp_lo", 8)
         m.set_ram("e_hp_hi", 0)
