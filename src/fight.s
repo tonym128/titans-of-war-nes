@@ -258,8 +258,9 @@ fight_play:
 
 ; ---------------------------------------------------------------------
 ; Cover dash: a camera whip instead of a fade.
-; The old view pans away (sideways for left/right, down/up for forward/back)
-; while Varro sprints, the new view loads during the one blank moment, then
+; The old view pans away (sideways for left/right; diagonally down-left for
+; forward and up-left for back, following the lane's perspective) while
+; Varro sprints, the new view loads during the one blank moment, then
 ; pans in and Varro slides into cover with a small landing shake.
 ; The pan is a mid-frame XY scroll split under the HUD; the MMC5 maps
 ; nametables 1-3 to fill mode (tile 0, blank in every CHR bank) so whatever
@@ -420,28 +421,26 @@ pan_set_out:
     lsr a
     sta p_dx
     jmp run_bob
-@fwd:
+@fwd:                       ; picture slides down-left, Varro holds his spot
     lda tmp0
     sta pan_y
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    eor #$FF
-    clc
-    adc #$01
-    sta p_dy
-    jmp run_bob
-@back:
+    jsr three_q
+    jmp neg_to_x
+@back:                      ; picture slides up-left
     lda tmp0
     jsr neg_to_y
+    jsr three_q
+    jmp neg_to_x
+
+; A = 3/4 of tmp0
+three_q:
     lda tmp0
     lsr a
+    sta tmp1
     lsr a
-    lsr a
-    lsr a
-    sta p_dy
-    jmp run_bob
+    clc
+    adc tmp1
+    rts
 
 ; A = remaining offset 200..0; the new view arrives from the far side
 pan_set_in:
@@ -475,29 +474,19 @@ pan_set_in:
     adc #$01
     sta p_dx
     jmp run_bob
-@fwd:
+@fwd:                       ; new picture arrives from the up-right
     lda tmp0
     jsr neg_to_y
-    lda tmp0
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    sta p_dy
-    jmp run_bob
-@back:
+    jsr three_q
+    sta pan_x
+    rts
+@back:                      ; new picture arrives from the down-right
     lda tmp0
     sta pan_y
-    lda tmp0
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    eor #$FF
-    clc
-    adc #$01
-    sta p_dy
-    ; fall through
+    jsr three_q
+    sta pan_x
+    rts
+
 run_bob:
     lda p_state
     cmp #PS_MOVE
