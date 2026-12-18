@@ -41,4 +41,9 @@ test: $(ROM)
 clean:
 	rm -rf gen $(ROM)
 
-.PHONY: all run test clean
+.PHONY: all run test clean site
+
+# Re-record gameplay and rebuild the website media in docs/ (slow, ~10 min)
+site: $(ROM)
+	python3 tools/media/capture.py
+	python3 tools/media/site_assets.py

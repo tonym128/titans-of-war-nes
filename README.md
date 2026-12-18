@@ -8,6 +8,7 @@ three pre-rendered 3D arenas to decide who rules the dust world of **Unabarii**.
 > from the barbarian worlds they conquered. Ten champions. One throne. Only one can survive.
 
 Website: https://tonym128.github.io/titans-of-war-nes/ (built from `docs/`).
+Download the ROM from [Releases](https://github.com/tonym128/titans-of-war-nes/releases).
 
 ## Play
 
@@ -31,6 +32,7 @@ Needs `cc65`, `gcc`, Python 3 with `numpy` and `Pillow`.
 make          # renders arenas + fighters, packs assets, builds titans_of_war.nes
 make test     # automated playthrough in Mesen libretro (tests/verify.py)
 make run      # play it (EMU=mesen by default)
+make site     # re-record gameplay and rebuild the docs/ website media (~10 min)
 ```
 
 ## How it works
