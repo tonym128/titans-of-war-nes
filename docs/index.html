@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titans of War: ten champions, one throne, an NES cover shooter</title>
+<meta name="description" content="An over-the-shoulder cover shooter for the NES. Ten barbarian champions fight a ladder of duels across three pre-rendered 3D arenas to rule the dust world of Unabarii. Free ROM.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Titans of War">
+<meta property="og:description" content="Ten champions. Three arenas. One throne. An over-the-shoulder cover shooter for the NES.">
+<meta property="og:url" content="https://tonym128.github.io/titans-of-war-nes/">
+<meta property="og:image" content="https://tonym128.github.io/titans-of-war-nes/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120805">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="top" aria-label="Sections">
+  <a class="brand" href="#top"><img src="img/icon.png" width="28" height="28" alt="">Titans of War</a>
+  <div class="links">
+    <a href="#saga">Saga</a><a href="#play">Gameplay</a><a href="#arsenal">Arsenal</a><a href="#ladder">Ladder</a><a href="#arenas">Arenas</a><a href="#tech">Tech</a>
+  </div>
+  <a class="btn small" href="rom/titans_of_war.nes" download>Get the ROM</a>
+</nav>
+
+<header class="hero" id="top">
+  <video class="hero-bg" src="video/loop.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <p class="kicker">An NES cover shooter</p>
+    <h1><img class="logo" src="img/logo.png" width="924" height="340" alt="Titans of War"></h1>
+    <p class="tagline"><span>Ten champions.</span> <span>Three arenas.</span> <span class="hot">One throne.</span></p>
+    <p class="lede">Duck behind cover, pop out and fire, dash through the rubble of a dead empire. Fight a ladder of ten barbarian warlords
+      across a ruined tomb, a desert of glass and a mountain's spine. The Unbar are watching. Only one can rule.</p>
+    <div class="cta">
+      <a class="btn" href="rom/titans_of_war.nes" download>Download the ROM</a>
+      <a class="btn ghost" href="#trailer">Watch the trailer</a>
+    </div>
+  </div>
+  <img class="hero-varro" src="anim/varro.gif" width="224" height="448" alt="Varro of Kesh, the hero, cycling through his weapons">
+</header>
+
+<div class="marquee" aria-hidden="true"><div>
+  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
+  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
+</div></div>
+
+<main id="main">
+
+<section class="trailer" id="trailer">
+  <h2 class="slash">The trailer</h2>
+  <p class="sub">Straight off the console: real NES frames and real NES audio, from the story scroller to the last duel.</p>
+  <div class="screen big">
+    <video src="video/trailer.mp4" poster="img/shot_tomb_1.png" controls preload="none" playsinline></video>
+  </div>
+</section>
+
+<section class="saga" id="saga">
+  <h2 class="slash">The saga of the Unbar</h2>
+  <p class="sub">Seven pages of side-cinematics open the game, with a typewriter narrator and a demo-scene scroller rolling under every one.</p>
+  <ol class="pages">
+    <li class="reveal"><img src="img/story_0.png" width="512" height="480" alt="A ringed world and Unbar warships" loading="lazy"><p><b>I.</b> For ten thousand years the Unbar ruled the stars. Their fleets blotted out whole suns.</p></li>
+    <li class="reveal"><img src="img/story_1.png" width="512" height="480" alt="A burning planet" loading="lazy"><p><b>II.</b> Then the last emperor fell, and his crown world Unabarii was crushed to dust and ash.</p></li>
+    <li class="reveal"><img src="img/story_2.png" width="512" height="480" alt="A warship beaming three worlds" loading="lazy"><p><b>III.</b> The Unbar do not breed kings. They take them, from the barbarian worlds they conquered.</p></li>
+    <li class="reveal"><img src="img/story_3.png" width="512" height="480" alt="Armoured champions" loading="lazy"><p><b>IV.</b> Ten champions were torn from ten worlds and cast down into the ruins of Unabarii.</p></li>
+    <li class="reveal"><img src="img/story_4.png" width="512" height="480" alt="The ruined tomb" loading="lazy"><p><b>V.</b> The Ladder of Titans: the Tomb of Kings, the Glass Desert, the Spine of the World.</p></li>
+    <li class="reveal"><img src="img/story_5.png" width="512" height="480" alt="The dust throne under two moons" loading="lazy"><p><b>VI.</b> Only one can survive. Only one can rule. The throne waits in the dust.</p></li>
+    <li class="reveal"><img src="img/story_6.png" width="512" height="480" alt="Varro of Kesh" loading="lazy"><p><b>VII.</b> You are Varro of Kesh. Rise from the dust, barbarian, and lead the Unbar into the dark.</p></li>
+  </ol>
+  <div class="screen mid reveal"><video src="video/intro.mp4" poster="img/story_0.png" controls preload="none" playsinline></video></div>
+</section>
+
+<section class="lore">
+  <div class="lore-text reveal">
+    <h2 class="slash">Backstory</h2>
+    <p class="drop">The Unbar were never a people. They were an <em>appetite</em>. Their hulls are grown, not built: black coral spires
+      kilometres long that drift between stars on solar wind and stolen gravity. For a hundred centuries the Unbar
+      fed on the galaxy's edge, swallowing barbarian worlds one by one and taking from each the only thing they ever
+      valued: its fiercest killer.</p>
+    <p>Those killers became their emperors. An Unbar emperor rules until someone stronger kills them, and the Unbar
+      like it that way. The empire's crown world, <strong>Unabarii</strong>, was a planet-sized throne room of tombs, glass and stone,
+      piled high with the bones of every ruler who came before.</p>
+    <p>Then the last emperor died with no challenger at the gate. Without a ruler, the Unbar's coral fleets
+      turned on each other. Their guns fell on Unabarii. Cities became sand. Sand became glass. The mountains split.
+      When the shooting stopped, the oldest Unbar law was all that was left: <em>a throne is never given, only taken</em>.</p>
+    <p>So the fleets went raiding one last time. Ten champions were torn from ten conquered worlds: a grave robber from
+      Durgal, a sniper from the moss world Myrr, a chained gladiator from Kesh-Tor, a gunslinger from the Feral Moon,
+      a gatling-armed giant from Bor-Maal, a sorceress out of the Void Reach. They were dropped into the ruins with
+      the weapons they arrived with and whatever they could scavenge, and told to climb.</p>
+    <p>You are <strong>Varro of Kesh</strong>: a pit fighter, a slave, and the only champion the Unbar did not choose. You came down
+      in the cargo, not the cradle. The Ladder of Titans runs through three of the empire's dead places: the
+      <strong>Tomb of Kings</strong>, the <strong>Glass Desert</strong> and the <strong>Spine of the World</strong>. At the top waits
+      <strong>Khal-Zur</strong>, who won the last ladder a thousand years ago and never stopped sitting on the throne.</p>
+  </div>
+  <figure class="lore-art reveal">
+    <img src="img/portrait10.png" width="256" height="256" alt="Portrait of Varro of Kesh">
+    <figcaption>VARRO OF KESH<br><small>Pit fighter. Slave. Usurper.</small></figcaption>
+  </figure>
+</section>
+
+<section class="play" id="play">
+  <h2 class="slash">Gameplay: duck, pop, punish</h2>
+  <p class="sub">A third-person cover shooter squeezed into an 8-bit cartridge. The camera rides on Varro's shoulder, and he fills a third of the bottom half of the screen.</p>
+  <div class="moves">
+    <article class="move reveal"><div class="pad">B</div><h3>Pop out</h3><p>Hold <kbd>B</kbd> to rise from cover and aim. The crosshair is yours to drive with the D-pad, and so are the bullets coming back.</p></article>
+    <article class="move reveal"><div class="pad">A</div><h3>Fire</h3><p>Tap <kbd>A</kbd> to shoot. Every weapon has its own travel time, spread and cooldown. Headshots do double damage.</p></article>
+    <article class="move reveal"><div class="pad">✚</div><h3>Dash</h3><p>In cover, the D-pad sprints you to the next block, wall or log: left, right, up the field or back. There are nine cover spots in every arena.</p></article>
+    <article class="move reveal"><div class="pad">A</div><h3>Blind fire</h3><p>Shoot without looking. Half damage and wild spread, but you never leave cover.</p></article>
+    <article class="move reveal"><div class="pad">⚔</div><h3>Parry</h3><p>The sword cuts down a charging champion and knocks bullets out of the air mid-swing.</p></article>
+    <article class="move reveal"><div class="pad">SEL</div><h3>Swap</h3><p>SELECT cycles weapons. Every arena unlocks more of them, from axes up to a gatling gun.</p></article>
+  </div>
+
+  <div class="ai reveal">
+    <h3>They fight back</h3>
+    <p>Champions hide, peek, fire in bursts, flank to new cover and charge you down. A red <b class="alert">!</b> flashes
+      when one is about to break cover. The gunslingers fan the hammer, the archers wait for the clean shot, the axe-men rush you.
+      Get caught standing up and you'll feel it.</p>
+  </div>
+
+  <div class="clips">
+    <figure class="reveal"><div class="screen"><video src="video/tomb.mp4" poster="img/shot_tomb_0.png" controls preload="none" playsinline></video></div><figcaption><b>Tomb of Kings</b> vs Korr Vex, the Grave-Breaker</figcaption></figure>
+    <figure class="reveal"><div class="screen"><video src="video/desert.mp4" poster="img/shot_desert_1.png" controls preload="none" playsinline></video></div><figcaption><b>Glass Desert</b> vs Moghul Rust, the Iron Gut</figcaption></figure>
+    <figure class="reveal"><div class="screen"><video src="video/spine.mp4" poster="img/shot_spine_1.png" controls preload="none" playsinline></video></div><figcaption><b>Spine of the World</b> vs Khal-Zur, the Last Sovereign</figcaption></figure>
+  </div>
+</section>
+
+<section class="arsenal" id="arsenal">
+  <h2 class="slash">The arsenal</h2>
+  <p class="sub">Eight weapons. Varro has his own aim and fire pose for every one of them: pick one to see it.</p>
+  <div class="arsenal-grid">
+    <div class="viewer">
+      <img id="varro-frame" src="anim/varro_15.png" width="224" height="448" alt="Varro aiming the bow">
+      <p id="varro-cap">BOW: aim</p>
+    </div>
+    <ul class="weapons" id="weapons"></ul>
+  </div>
+</section>
+
+<section class="ladder" id="ladder">
+  <h2 class="slash">The Ladder of Titans</h2>
+  <p class="sub">Ten duels. Each champion has their own weapon, AI, palette and taunt. Hover or tap a card for their last words to you.</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="arenas" id="arenas">
+  <h2 class="slash">Three arenas, lots of cover</h2>
+  <div class="arena reveal">
+    <div class="arena-shots"><img src="img/shot_tomb_1.png" width="512" height="480" alt="Fighting in the Tomb of Kings" loading="lazy"><img src="img/shot_tomb2_0.png" width="512" height="480" alt="Obran in the Tomb of Kings" loading="lazy"></div>
+    <div class="arena-copy">
+      <h3>Tomb of Kings</h3><p class="where">Durgal · Myrr · Kesh-Tor</p>
+      <p>A torchlit crypt of dead emperors. Sarcophagi, toppled pillars and heaps of rubble to hide behind, with gold doors at the far end.</p>
+      <p class="loadout">Weapons: <span>Sword</span><span>Axe</span><span>Catty</span><span>Bow</span></p>
+    </div>
+  </div>
+  <div class="arena reveal">
+    <div class="arena-shots"><img src="img/shot_desert_1.png" width="512" height="480" alt="Fighting in the Glass Desert" loading="lazy"><img src="img/shot_desert_2.png" width="512" height="480" alt="Moghul Rust in the Glass Desert" loading="lazy"></div>
+    <div class="arena-copy">
+      <h3>Glass Desert</h3><p class="where">Sarn Dunes · Feral Moon · Halcyon</p>
+      <p>Sand dunes under a fallen colossus's stone head. Sandstone blocks, a broken colonnade, wrecked hull plates and the burned-out hulk of an Unbar ship on the horizon.</p>
+      <p class="loadout">Weapons: + <span>Handgun</span><span>Revolver</span></p>
+    </div>
+  </div>
+  <div class="arena reveal">
+    <div class="arena-shots"><img src="img/shot_spine_0.png" width="512" height="480" alt="Fighting on the Spine of the World" loading="lazy"><img src="img/shot_spine2_0.png" width="512" height="480" alt="Nyxara on the Spine of the World" loading="lazy"></div>
+    <div class="arena-copy">
+      <h3>Spine of the World</h3><p class="where">Bor-Maal · Void Reach · Ostrakon · Unabarii</p>
+      <p>A rush up a snowy mountainside to the last gate. Log barricades, boulders and pine trees all the way up the slope, with the final four champions waiting at the top.</p>
+      <p class="loadout">Weapons: + <span>Gatling gun</span><span>Laser</span></p>
+    </div>
+  </div>
+  <div class="views reveal">
+    <h3>Nine camera positions per arena</h3>
+    <p>Every cover spot is its own full-screen pre-rendered 3D view, so dashing between cover actually moves the camera. All nine views of the desert:</p>
+    <img src="img/arena1_grid.png" width="768" height="720" alt="Nine pre-rendered views of the Glass Desert" loading="lazy">
+  </div>
+</section>
+
+<section class="tech" id="tech">
+  <h2 class="slash">How it fits on a cartridge</h2>
+  <div class="stats">
+    <div class="stat reveal"><b data-count="27">27</b><span>pre-rendered 3D camera views</span></div>
+    <div class="stat reveal"><b data-count="12000">12,000+</b><span>unique background tiles</span></div>
+    <div class="stat reveal"><b data-count="343">343</b><span>fighter sprite frames</span></div>
+    <div class="stat reveal"><b data-count="49">49</b><span>hardware sprites in Varro alone</span></div>
+    <div class="stat reveal"><b data-count="1">1</b><span>MiB of CHR graphics</span></div>
+    <div class="stat reveal"><b data-count="0">0</b><span>3D maths on the 6502</span></div>
+  </div>
+  <div class="how">
+    <article class="reveal"><h3>Rendered arenas</h3><p>A custom C rasterizer renders each arena from all nine cover spots with shadows, torchlight, fog, ambient occlusion and ink outlines. Each frame is then packed into MMC5 <b>ExGrafix</b> mode, where every 8×8 tile picks its own CHR bank and its own palette, so a screen can use 960 different tiles.</p><img class="sizes" src="img/arena0.png" width="512" height="480" alt="A pre-rendered view of the Tomb of Kings, straight from the renderer" loading="lazy"></article>
+    <article class="reveal"><h3>Ray-marched fighters</h3><p>The fighters are posed skeletons wearing signed-distance capsules, armour plates and weapons, ray-marched in Python and quantised into 8×16 sprite cells. Each champion is drawn in 8 poses at 4 distances, so they grow on screen as they charge you.</p><img class="sizes" src="img/sizes.png" width="560" height="320" alt="Korr Vex at four distance sizes" loading="lazy"></article>
+    <article class="reveal"><h3>No 3D on the 6502</h3><p>The renderer also projects every champion position (hiding, exposed, and an eight-step charge path) into every camera. The NES just looks up where to draw. Hits, cover and headshots are simple box checks against that table.</p></article>
+    <article class="reveal"><h3>Story screens</h3><p>The side-cinematic panels are procedural art in background tiles. The tall-letter demo scroller runs on its own line, split off with the MMC5's scanline IRQ, while a typewriter narrates above it.</p></article>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="dl-card reveal">
+    <img src="img/ending.png" width="512" height="480" alt="The ending screen: Varro takes the dust throne" loading="lazy">
+    <div>
+      <h2>Take the throne</h2>
+      <p>Titans of War is a free, original NES ROM. It's an MMC5 cartridge (256 KiB PRG, 1 MiB CHR), developed and tested in Mesen. Any emulator with full MMC5 support should run it.</p>
+      <a class="btn" href="rom/titans_of_war.nes" download>Download titans_of_war.nes</a>
+      <a class="btn ghost" href="https://github.com/tonym128/titans-of-war-nes">Source on GitHub</a>
+      <dl class="controls">
+        <dt>B (hold)</dt><dd>Aim</dd><dt>A</dt><dd>Fire / blind fire</dd><dt>D-pad</dt><dd>Crosshair / dash</dd><dt>SELECT</dt><dd>Next weapon</dd><dt>START</dt><dd>Skip story, continue</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Titans of War. Engine derived from <a href="https://github.com/tonym128/colossus-zero-3d-nes">Colossus Zero 3D</a>, whose pre-rendered 3D look was inspired by Benj Edwards' <a href="https://www.bxfoundry.com/bx3d/">BX3D</a> at BX Foundry.</p>
+  <p>Display type: Open Sans Condensed and Barlow, under the SIL Open Font License.</p>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

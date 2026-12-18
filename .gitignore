@@ -10,3 +10,6 @@ gen/
 *.ram
 tests/shots/
 __pycache__/
+
+# The site serves a copy of the ROM
+!docs/rom/*.nes

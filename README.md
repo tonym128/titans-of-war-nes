@@ -7,6 +7,8 @@ three pre-rendered 3D arenas to decide who rules the dust world of **Unabarii**.
 > crown world Unabarii was crushed to dust. The Unbar do not breed kings: they take them,
 > from the barbarian worlds they conquered. Ten champions. One throne. Only one can survive.
 
+Website: https://tonym128.github.io/titans-of-war-nes/ (built from `docs/`).
+
 ## Play
 
 * **Hold B**: pop out of cover and aim. **D-pad** moves the crosshair, **A** fires.

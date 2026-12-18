@@ -396,6 +396,8 @@ story_tick:
     jsr type_begin
     jsr scroller_draw
     jsr screen_show
+    lda #$00
+    sta timer
     inc sub_state
     rts
 @run:
@@ -915,9 +917,9 @@ ending_tick:
     jsr load_panel
     lda #18
     sta text_x0
-    lda #4
+    lda #3
     sta text_y0
-    lda #$01
+    lda #$02
     sta line_step
     lda #<ending_text
     sta str_ptr
@@ -946,7 +948,7 @@ ending_tick:
     sta ptr0+1
     lda #$22
     sta tmp2
-    lda #$AC                ; row 21, column 12
+    lda #$CC                ; row 22, column 12
     sta tmp3
     lda #7
     jsr vq_bytes

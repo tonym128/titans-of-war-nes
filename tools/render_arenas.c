@@ -138,10 +138,10 @@ enum { MAT_FLOOR, MAT_SAND, MAT_ROCK, MAT_BLOCK, MAT_WOOD, MAT_METAL, MAT_GLOW, 
 static const uint8_t PAL_PREF[3][11] = {
     /* FLOOR SAND ROCK BLOCK WOOD METAL GLOW SNOW PLAIN FLAG SKY */
     {  0x6,  0x6, 0x6, 0x6,  0x2, 0x8,  0x8, 0x1, 0x2,  0x2, 0x2 },
-    {  0xC,  0xC, 0xC, 0xC,  0x4, 0x5,  0xC, 0x1, 0x4,  0x4, 0x2 },
+    {  0xC,  0xC, 0xC, 0xC,  0xC, 0xC,  0xC, 0x1, 0xC,  0x4, 0x2 },
     {  0x1,  0x1, 0x1, 0x1,  0x4, 0x1,  0x4, 0x1, 0x8,  0x4, 0x2 },
 };
-#define PAL_PENALTY 2.5f
+#define PAL_PENALTY 5.0f
 
 typedef struct {
     Vec3 v0, v1, v2, n0, n1, n2, fn;
@@ -383,8 +383,8 @@ static void build_desert(void) {
     }
     /* A half-buried colossus head: the crushed civilisation */
     add_prism(-11, 30, -2.0f, 4.5f, 3.6f, 3.0f, 14, 0.3f, 206, 170, 120, 0, MAT_BLOCK, 1);
-    add_box(-11, 27.2f, 1.2f, 3.2f, 0.8f, 0.9f, 150, 136, 126, 0, MAT_BLOCK);     /* brow */
-    add_box(-11, 27.0f, -0.4f, 1.2f, 1.0f, 1.6f, 160, 146, 136, 0, MAT_BLOCK);    /* nose */
+    add_box(-11, 27.2f, 1.2f, 3.2f, 0.8f, 0.9f, 190, 140, 96, 0, MAT_BLOCK);     /* brow */
+    add_box(-11, 27.0f, -0.4f, 1.2f, 1.0f, 1.6f, 196, 146, 100, 0, MAT_BLOCK);    /* nose */
     add_box(-11, 30, 4.5f, 6.0f, 6.0f, 0.6f, 200, 170, 80, 0.1f, MAT_METAL);       /* crown band */
     /* Broken colonnade */
     for (int k = 0; k < 5; k++) {
@@ -393,8 +393,8 @@ static void build_desert(void) {
     }
     add_log(5.5f, 10.5f, 26.0f, 0.55f, 0.55f, 12, 206, 182, 140, MAT_BLOCK);
     /* Crashed Unbar ship hull on the right horizon */
-    add_box_r(20, 48, -1, 16, 5, 4, 0.5f, 130, 120, 130, 0, MAT_METAL);
-    add_prism(26, 52, 2.5f, 9, 1.2f, 0.2f, 6, 0, 120, 110, 120, 0, MAT_METAL, 0);
+    add_box_r(20, 48, -1, 16, 5, 4, 0.5f, 150, 96, 64, 0, MAT_METAL);
+    add_prism(26, 52, 2.5f, 9, 1.2f, 0.2f, 6, 0, 140, 88, 60, 0, MAT_METAL, 0);
     add_box(14, 44, 2.5f, 1.2f, 1.2f, 0.4f, 255, 90, 40, 0.9f, MAT_GLOW);
     add_boulder(-6.5f, 9.0f, ground_z(-6.5f, 9), 1.2f, 1.0f, 2.2f, 170, 110, 70, MAT_ROCK);
     add_boulder(7.2f, 19.5f, ground_z(7.2f, 19.5f), 1.0f, 0.8f, 4.2f, 170, 110, 70, MAT_ROCK);
