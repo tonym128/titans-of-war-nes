@@ -45,6 +45,13 @@ def wait_state(m, st, limit=900, press=None):
     return False
 
 
+def dash(m, d, wait):
+    """Change cover: up/down on one press, left/right on a double tap."""
+    if d in ("LEFT", "RIGHT"):
+        m.tap(d, 2, 3)
+    m.tap(d, 2, wait)
+
+
 def bot_fight(m, max_frames=60 * 120, aggressive=True):
     """Aim at the champion while it is exposed; duck when it isn't."""
     for f in range(max_frames):
@@ -101,13 +108,23 @@ def main():
 
     print("Cover dashes")
     v0 = m.ram("view_id")
-    m.tap("UP", 2, 40)
+    dash(m, "UP", 40)
     check(m.ram("view_id") == v0 + 3, f"UP advances a cover row ({v0} -> {m.ram('view_id')})")
-    m.tap("LEFT", 2, 40)
+    print("Shuffle along cover")
+    v, p0 = m.ram("view_id"), m.ram("p_pos")
+    m.hold(["RIGHT"])
+    m.step(20)
+    m.hold([])
+    m.step(20)
+    check(m.ram("view_id") == v and m.ram("p_pos") > p0,
+          f"holding RIGHT shuffles along the cover ({p0} -> {m.ram('p_pos')}), no dash")
+    m.tap("LEFT", 2, 30)
+    check(m.ram("view_id") == v and m.ram("sub_state") == 1, "a single LEFT tap does not change cover")
+    dash(m, "LEFT", 40)
     check(m.ram("view_col") == 0, "LEFT dashes to the left column")
     print("Dash camera pan")
     for d in ("RIGHT", "DOWN", "UP", "LEFT"):
-        m.tap(d, 2, 50)
+        dash(m, d, 50)
         hud = (m.last_frame[8:23].sum(-1) > 0).sum()
         check(m.ram("sub_state") == 1 and m.ram("irq_on") == 0 and m.ram("split_mode") == 0
               and m.ram("p_dx") == 0 and m.ram("p_dy") == 0,

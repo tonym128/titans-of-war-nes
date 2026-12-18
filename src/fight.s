@@ -56,6 +56,9 @@ W_SWORD   = 0
 W_GATLING = 6
 
 MUZZLE_X  = 96
+SHUF_C    = 24              ; Varro shuffles along his cover: x offset p_pos - SHUF_C
+SHUF_MAX  = 64              ;   from -24 px to +40 px
+TAP_WINDOW = 16             ; frames to land the second tap of a double tap
 MUZZLE_Y  = 150
 
 fight_tick:
@@ -86,6 +89,8 @@ fight_init:
     sta mv_t
     sta p_dx
     sta p_dy
+    sta p_walk
+    sta tap_t
     sta p_hurt
     sta p_cool
     sta p_pose_t
@@ -102,6 +107,8 @@ fight_init:
     bpl @cs
     lda #$01
     sta view_col
+    lda #SHUF_C
+    sta p_pos
     lda #100
     sta p_hp
     ldx arena
@@ -602,6 +609,10 @@ pan_apply:
 ; Load the destination cover view (the screen is all fill by now)
 mv_swap:
     jsr ppu_off
+    lda #SHUF_C             ; arrive in the middle of the new cover
+    sta p_pos
+    lda #$00
+    sta p_walk
     lda new_row
     sta view_row
     lda new_col
@@ -739,7 +750,7 @@ player_update:
 @nosel:
     lda pad
     and #BTN_B
-    bne @aiming
+    jne @aiming
     ; ---- in cover ----
     lda p_state
     cmp #PS_BLIND
@@ -750,10 +761,52 @@ player_update:
     lda #PS_COVER
     sta p_state
 @cov_in:
+    lda tap_t
+    beq @tt
+    dec tap_t
+@tt:
+    ; up/down: dash forward/back on one press
     lda pad_new
-    and #$0F
-    beq @nodash
+    and #(BTN_UP | BTN_DOWN)
+    beq @lr
     jmp try_move
+@lr:
+    ; left/right: a double tap dashes to the next cover...
+    lda pad_new
+    and #(BTN_LEFT | BTN_RIGHT)
+    beq @hold
+    cmp tap_dir
+    bne @first
+    ldx tap_t
+    beq @first
+    lda #$00
+    sta tap_t
+    jmp try_move
+@first:
+    sta tap_dir
+    lda #TAP_WINDOW
+    sta tap_t
+@hold:
+    ; ...and holding shuffles Varro along the cover he's behind
+    lda #$00
+    sta p_walk
+    lda pad
+    and #BTN_LEFT
+    beq @nleft
+    lda p_pos
+    beq @nodash
+    dec p_pos
+    inc p_walk
+    jmp @nodash
+@nleft:
+    lda pad
+    and #BTN_RIGHT
+    beq @nodash
+    lda p_pos
+    cmp #SHUF_MAX
+    bcs @nodash
+    inc p_pos
+    inc p_walk
 @nodash:
     lda pad_new
     and #BTN_A
@@ -975,7 +1028,9 @@ player_fire:
     lda #$01
 @tv:
     sta tmp3
-    lda #MUZZLE_X
+    lda #MUZZLE_X - SHUF_C
+    clc
+    adc p_pos
     sta tmp0
     lda #MUZZLE_Y
     sta tmp1
@@ -991,7 +1046,9 @@ player_fire:
     jsr spawn_shot
     lda #10
     sta fx_kind
-    lda #MUZZLE_X - 4
+    lda #MUZZLE_X - 4 - SHUF_C
+    clc
+    adc p_pos
     sta fx_x
     lda #MUZZLE_Y - 8
     sta fx_y
@@ -1930,6 +1987,15 @@ draw_player:
     beq @fire
     cmp #PS_BLIND
     beq @fire
+    lda p_walk              ; shuffling: quick crouch-step between the cover poses
+    beq @idle
+    lda frame_lo
+    lsr a
+    lsr a
+    lsr a
+    and #$01
+    jmp @frame
+@idle:
     lda frame_lo
     lsr a
     lsr a
@@ -1988,13 +2054,27 @@ draw_player:
     adc p_dy
     sta tmp4
 @row:
-    lda #PLAYER_X
+    lda #PLAYER_X - SHUF_C
     clc
-    adc p_dx
+    adc p_pos
     sta tmp5
+    lda #$00
+    sta cell_xh
+    lda p_dx                ; signed
+    bpl @dxp
+    dec cell_xh
+@dxp:
+    clc
+    adc tmp5
+    sta tmp5
+    lda cell_xh
+    adc #$00
+    sta cell_xh
     lda #$07
     sta tmp3
 @cell:
+    lda cell_xh
+    bne @skip               ; off the left or right edge
     lda (ptr1),y
     cmp #$FF
     beq @skip
@@ -2013,6 +2093,9 @@ draw_player:
     clc
     adc #$08
     sta tmp5
+    lda cell_xh
+    adc #$00
+    sta cell_xh
     dec tmp3
     bne @cell
     lda tmp4

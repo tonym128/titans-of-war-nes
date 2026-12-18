@@ -266,6 +266,10 @@ pan_x:          .res 2      ; signed: picture shift right
 pan_y:          .res 2      ; signed: picture shift down
 p_dx:           .res 1      ; signed offsets for Varro's sprite block
 p_dy:           .res 1
+p_pos:          .res 1      ; shuffle along the cover, 0..SHUF_MAX (centre SHUF_C)
+p_walk:         .res 1      ; 1 while shuffling this frame
+tap_dir:        .res 1      ; last left/right press, for double taps
+tap_t:          .res 1      ; frames left to complete a double tap
 split_mode:     .res 1      ; 0 = X-only scroller split, 1 = full XY split
 nx_x:           .res 1      ; next frame's XY split, copied by the NMI
 nx_y:           .res 1

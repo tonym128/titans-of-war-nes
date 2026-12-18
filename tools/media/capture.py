@@ -71,6 +71,7 @@ def until(state, press=None, limit=2000):
 
 def bot(frames, dash_every=0, swap_every=0, shots_prefix=None):
     t_dash = 0
+    second = None
     for f in range(frames):
         if st()[0] != 4:
             m.hold([]); m.step(1); continue
@@ -95,7 +96,12 @@ def bot(frames, dash_every=0, swap_every=0, shots_prefix=None):
             if row < 2: opts.append('UP')
             if col > 0: opts.append('LEFT')
             if col < 2: opts.append('RIGHT')
-            btn.append(opts[(f // dash_every) % len(opts)])
+            d = opts[(f // dash_every) % len(opts)]
+            btn.append(d)
+            if d in ('LEFT', 'RIGHT'):      # left/right change cover on a double tap
+                second = (f + 4, d)
+        elif dash_every and second and f == second[0]:
+            btn.append(second[1])
         if swap_every and f % swap_every == swap_every - 1:
             btn = ['SELECT']
         m.hold(btn)
