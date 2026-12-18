@@ -194,6 +194,17 @@ nmi:
 @no_scroll:
     lda irq_on
     beq @no_irq
+    lda split_mode
+    beq @arm
+    lda nx_x                ; latch the XY split the main loop prepared
+    sta split_x
+    lda nx_y
+    sta sp_y
+    lda nx_nt
+    sta sp_nt
+    lda nx_lo
+    sta sp_lo
+@arm:
     lda irq_line
     sta MMC5_IRQ_LINE
     lda #$80
@@ -229,6 +240,21 @@ nmi:
 irq:
     pha
     lda MMC5_IRQ_STAT
+    lda split_mode
+    beq @x_only
+    ; Full mid-frame scroll: $2006 (nt), $2005 y, $2005 x, $2006 (y, x)
+    lda PPUSTATUS
+    lda sp_nt
+    sta PPUADDR
+    lda sp_y
+    sta PPUSCROLL
+    lda split_x
+    sta PPUSCROLL
+    lda sp_lo
+    sta PPUADDR
+    pla
+    rti
+@x_only:
     lda PPUSTATUS
     lda split_x
     sta PPUSCROLL
@@ -298,6 +324,7 @@ ppu_off:
     sta PPUCTRL
     sta PPUMASK
     sta irq_on
+    sta split_mode
     sta MMC5_IRQ_STAT
     rts
 

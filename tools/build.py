@@ -369,14 +369,20 @@ def main():
     for a, ar in enumerate(arenas):
         tiles = open(f"gen/arena{a}_tiles.bin", "rb").read()
         n = len(tiles) // 16
-        chr_rom[a * Q + 4096:a * Q + 4096 + len(tiles)] = tiles
-        tile_end.append(256 + n)
+        # Slot 0 of every 4 KiB bank stays blank: the cover-dash camera pan uses
+        # MMC5 fill nametables (tile 0), and ExGrafix takes the bank per position.
+        remap = np.array([256 + (k // 255) * 256 + 1 + (k % 255) for k in range(n)], np.int32)
+        for k in range(n):
+            g0 = a * Q + int(remap[k]) * 16
+            chr_rom[g0:g0 + 16] = tiles[k * 16:(k + 1) * 16]
+        tile_end.append(int(remap[-1]) + 1)
+        n = tile_end[-1] - 256
         raw = open(f"gen/arena{a}_views.bin", "rb").read()
         for vi in range(9):
             off = vi * (960 * 3)
             tid = np.frombuffer(raw[off:off + 1920], np.uint16)
             tpal = raw[off + 1920:off + 2880]
-            g = tid.astype(np.int32) + 256
+            g = remap[tid.astype(np.int32)]
             nt = bytearray(int(x) & 0xFF for x in g)
             ex = bytearray(((tpal[i] & 3) << 6) | ((int(g[i]) >> 8) & 0x3F) for i in range(960))
             for i in range(32 * 3):          # HUD rows 0..2: blank font tiles

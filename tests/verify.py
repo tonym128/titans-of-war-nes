@@ -105,6 +105,14 @@ def main():
     check(m.ram("view_id") == v0 + 3, f"UP advances a cover row ({v0} -> {m.ram('view_id')})")
     m.tap("LEFT", 2, 40)
     check(m.ram("view_col") == 0, "LEFT dashes to the left column")
+    print("Dash camera pan")
+    for d in ("RIGHT", "DOWN", "UP", "LEFT"):
+        m.tap(d, 2, 50)
+        hud = (m.last_frame[8:23].sum(-1) > 0).sum()
+        check(m.ram("sub_state") == 1 and m.ram("irq_on") == 0 and m.ram("split_mode") == 0
+              and m.ram("p_dx") == 0 and m.ram("p_dy") == 0,
+              f"{d} dash finishes and releases the scroll split")
+        check(hud > 200, f"HUD is back after the {d} dash ({hud} lit pixels)")
     shot(m, "fight_dash")
     m.tap("SELECT", 2, 4)
     check(m.ram("weapon") != 3, "SELECT changes weapon")

@@ -83,6 +83,9 @@ fight_init:
     lda #$00
     sta view_row
     sta p_state
+    sta mv_t
+    sta p_dx
+    sta p_dy
     sta p_hurt
     sta p_cool
     sta p_pose_t
@@ -253,11 +256,357 @@ fight_play:
 @r:
     rts
 
-; Fade, swap the cover screen, come back
+; ---------------------------------------------------------------------
+; Cover dash: a camera whip instead of a fade.
+; The old view pans away (sideways for left/right, down/up for forward/back)
+; while Varro sprints, the new view loads during the one blank moment, then
+; pans in and Varro slides into cover with a small landing shake.
+; The pan is a mid-frame XY scroll split under the HUD; the MMC5 maps
+; nametables 1-3 to fill mode (tile 0, blank in every CHR bank) so whatever
+; scrolls into view around the picture is black.
+; ---------------------------------------------------------------------
+MV_LEFT  = 0
+MV_RIGHT = 1
+MV_FWD   = 2
+MV_BACK  = 3
+OUT_N    = 9                ; frames panning out
+IN_N     = 11               ; frames panning in
+SHAKE_N  = 6
+PAN_LINE = 23               ; IRQ scanline for the split (HUD above)
+PAN_ROW  = 23               ; nametable row shown under the split at rest
+
+mv_out_tbl: .byte 4, 14, 30, 52, 80, 114, 154, 200, 240
+mv_in_tbl:  .byte 200, 156, 118, 86, 60, 38, 22, 11, 4, 1, 0
+mv_shake_x: .byte 3, <-3, 2, <-2, 1, 0
+mv_shake_y: .byte 2, 0, <-1, 1, 0, 0
+
 fight_move:
-    jsr fight_draw
-    jsr fade_out_tick
-    bcc @r
+    lda mv_t
+    bne @run
+    ; ---- start ----
+    lda #$FC                ; NT0 = CIRAM page 0, NT1-3 = fill
+    sta MMC5_NT_MAP
+    lda #$00
+    sta MMC5_FILL_TILE
+    sta MMC5_FILL_ATTR
+    sta pan_x
+    sta pan_x+1
+    sta pan_y
+    sta pan_y+1
+    jsr pan_apply
+    lda #PAN_LINE
+    sta irq_line
+    lda #$01
+    sta split_mode
+    sta irq_on
+    lda mv_dir
+    cmp #MV_FWD
+    bne @run
+    jsr hud_blank           ; the picture drops below the HUD: hide it
+@run:
+    inc mv_t
+    lda mv_t
+    cmp #OUT_N + 1
+    bcs @after_out
+    ; ---- pan out: offset = mv_out_tbl[t-1], away from the move ----
+    tax
+    lda mv_out_tbl-1,x
+    jsr pan_set_out
+    jmp @show
+@after_out:
+    bne @after_swap
+    jsr mv_swap
+    lda mv_t
+@after_swap:
+    sec
+    sbc #OUT_N + 1
+    cmp #IN_N
+    bcs @shake
+    ; ---- pan in: offset = mv_in_tbl[i], coming from the other side ----
+    tax
+    lda mv_in_tbl,x
+    jsr pan_set_in
+    lda mv_t
+    cmp #OUT_N + 1 + IN_N - 3
+    bcc @show
+    lda #PS_COVER           ; last frames: slide into the crouch
+    sta p_state
+    jmp @show
+@shake:
+    sec
+    sbc #IN_N
+    cmp #SHAKE_N
+    bcs @done
+    tax
+    lda mv_shake_x,x
+    sta pan_x
+    jsr sext_x
+    lda mv_shake_y,x
+    sta pan_y
+    jsr sext_y
+    lda #$00
+    sta p_dx
+    sta p_dy
+@show:
+    jsr pan_apply
+    jmp fight_draw
+@done:
+    lda #$00
+    sta irq_on
+    sta split_mode
+    sta mv_t
+    sta p_dx
+    sta p_dy
+    lda #$44
+    sta MMC5_NT_MAP
+    lda #PS_COVER
+    sta p_state
+    lda mv_dir
+    cmp #MV_BACK
+    bne @hud_ok
+    lda #$01                ; HUD was kept blank while the view rose
+    sta hud_dirty
+@hud_ok:
+    lda #$01
+    sta sub_state
+    jmp fight_draw
+
+; sign-extend pan_x / pan_y low bytes (X preserved)
+sext_x:
+    lda pan_x
+    and #$80
+    beq @p
+    lda #$FF
+@p:
+    sta pan_x+1
+    rts
+sext_y:
+    lda pan_y
+    and #$80
+    beq @p
+    lda #$FF
+@p:
+    sta pan_y+1
+    rts
+
+; A = offset 0..240. Left/forward push the picture +, right/back push it -.
+; Varro leads the camera a little and bobs as he runs.
+pan_set_out:
+    sta tmp0
+    jsr pan_zero
+    lda mv_dir
+    cmp #MV_RIGHT
+    beq @right
+    cmp #MV_FWD
+    beq @fwd
+    cmp #MV_BACK
+    beq @back
+    ; left: picture slides right, Varro edges left
+    lda tmp0
+    sta pan_x
+    lsr a
+    lsr a
+    lsr a
+    eor #$FF
+    clc
+    adc #$01
+    sta p_dx
+    jmp run_bob
+@right:
+    lda tmp0
+    jsr neg_to_x
+    lda tmp0
+    lsr a
+    lsr a
+    sta p_dx
+    jmp run_bob
+@fwd:
+    lda tmp0
+    sta pan_y
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    eor #$FF
+    clc
+    adc #$01
+    sta p_dy
+    jmp run_bob
+@back:
+    lda tmp0
+    jsr neg_to_y
+    lda tmp0
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    sta p_dy
+    jmp run_bob
+
+; A = remaining offset 200..0; the new view arrives from the far side
+pan_set_in:
+    sta tmp0
+    jsr pan_zero
+    lda mv_dir
+    cmp #MV_RIGHT
+    beq @right
+    cmp #MV_FWD
+    beq @fwd
+    cmp #MV_BACK
+    beq @back
+    ; left: new picture comes in from the left, Varro catches up from the right
+    lda tmp0
+    jsr neg_to_x
+    lda tmp0
+    lsr a
+    lsr a
+    lsr a
+    sta p_dx
+    jmp run_bob
+@right:
+    lda tmp0
+    sta pan_x
+    lda tmp0
+    lsr a
+    lsr a
+    lsr a
+    eor #$FF
+    clc
+    adc #$01
+    sta p_dx
+    jmp run_bob
+@fwd:
+    lda tmp0
+    jsr neg_to_y
+    lda tmp0
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    sta p_dy
+    jmp run_bob
+@back:
+    lda tmp0
+    sta pan_y
+    lda tmp0
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    eor #$FF
+    clc
+    adc #$01
+    sta p_dy
+    ; fall through
+run_bob:
+    lda p_state
+    cmp #PS_MOVE
+    bne @r
+    lda frame_lo
+    and #$04
+    beq @r
+    lda p_dy
+    clc
+    adc #$02
+    sta p_dy
+@r:
+    rts
+
+pan_zero:
+    lda #$00
+    sta pan_x
+    sta pan_x+1
+    sta pan_y
+    sta pan_y+1
+    sta p_dx
+    sta p_dy
+    rts
+
+neg_to_x:                   ; pan_x = -A (pan_zero has cleared it, so A = 0 is a no-op)
+    beq @r
+    eor #$FF
+    clc
+    adc #$01
+    sta pan_x
+    lda #$FF
+    sta pan_x+1
+@r:
+    rts
+neg_to_y:
+    beq @r
+    eor #$FF
+    clc
+    adc #$01
+    sta pan_y
+    lda #$FF
+    sta pan_y+1
+@r:
+    rts
+
+; Turn pan_x/pan_y into next frame's split registers (nx_*).
+; X scroll = -pan_x, starting in fill NT1 when the picture moved right.
+; Y = PAN_ROW - pan_y, starting in fill NT2 when that leaves 0..239.
+pan_apply:
+    lda #$00
+    sta tmp0                ; nametable index
+    sec
+    sbc pan_x
+    sta nx_x
+    lda pan_x+1
+    bmi @yv
+    ora pan_x
+    beq @yv
+    lda #$01
+    sta tmp0
+@yv:
+    lda #PAN_ROW
+    sec
+    sbc pan_y
+    sta tmp1
+    lda #$00
+    sbc pan_y+1
+    bmi @neg
+    bne @big
+    lda tmp1
+    cmp #240
+    bcc @ok
+@big:
+    lda tmp1
+    sec
+    sbc #240
+    sta tmp1
+    jmp @fill
+@neg:
+    lda tmp1
+    clc
+    adc #240
+    sta tmp1
+@fill:
+    lda tmp0
+    ora #$02
+    sta tmp0
+@ok:
+    lda tmp1
+    sta nx_y
+    lda tmp0
+    asl a
+    asl a
+    sta nx_nt
+    lda tmp1
+    and #$F8
+    asl a
+    asl a
+    sta tmp2
+    lda nx_x
+    lsr a
+    lsr a
+    lsr a
+    ora tmp2
+    sta nx_lo
+    rts
+
+; Load the destination cover view (the screen is all fill by now)
+mv_swap:
     jsr ppu_off
     lda new_row
     sta view_row
@@ -266,8 +615,12 @@ fight_move:
     jsr calc_view
     lda view_id
     jsr load_view
+    lda mv_dir
+    cmp #MV_BACK
+    beq @nohud              ; the view rises under the HUD row: add it later
     jsr hud_build
     jsr hud_direct
+@nohud:
     ; a flank in progress snaps to its new cover
     lda e_state
     cmp #ES_MOVE
@@ -285,12 +638,38 @@ fight_move:
     sta sh_t,x
     dex
     bpl @cs
-    lda #PS_COVER
-    sta p_state
-    jsr ppu_on
+    lda mv_in_tbl
+    jsr pan_set_in
+    jsr pan_apply
+    ; ppu_off dropped the split: re-arm it before the first frame is shown
     lda #$01
-    sta sub_state
-@r:
+    sta split_mode
+    sta irq_on
+    lda #PAN_LINE
+    sta irq_line
+    jmp ppu_on
+
+; Blank the two HUD rows (queued)
+hud_blank:
+    ldx vram_len
+    lda #$20
+    sta vram_buf,x
+    lda #$20
+    sta vram_buf+1,x
+    lda #64
+    sta vram_buf+2,x
+    ldy #64
+    lda #$00
+@b:
+    sta vram_buf+3,x
+    inx
+    dey
+    bne @b
+    sta vram_buf+3,x
+    txa
+    clc
+    adc #$03
+    sta vram_len
     rts
 
 fight_out:
@@ -479,6 +858,7 @@ try_move:
     lda view_col
     beq @no
     dec new_col
+    lda #MV_LEFT
     jmp @go
 @a:
     lda pad_new
@@ -488,6 +868,7 @@ try_move:
     cmp #$02
     bcs @no
     inc new_col
+    lda #MV_RIGHT
     jmp @go
 @b:
     lda pad_new
@@ -497,12 +878,17 @@ try_move:
     cmp #$02
     bcs @no
     inc new_row
+    lda #MV_FWD
     jmp @go
 @c:
     lda view_row
     beq @no
     dec new_row
+    lda #MV_BACK
 @go:
+    sta mv_dir
+    lda #$00
+    sta mv_t
     lda #PS_MOVE
     sta p_state
     lda #$02
@@ -1405,6 +1791,11 @@ enemy_place:
 ; ---------------------------------------------------------------------
 fight_draw:
     jsr clear_oam
+    lda sub_state
+    cmp #$02
+    bne @play
+    jmp draw_player         ; mid-dash: just Varro, the champion is off-camera
+@play:
     jsr draw_cross
     jsr draw_shots
     jsr draw_fx
@@ -1599,9 +1990,13 @@ draw_player:
     bne @r
     ldy #$00
     lda #PLAYER_Y
+    clc
+    adc p_dy
     sta tmp4
 @row:
     lda #PLAYER_X
+    clc
+    adc p_dx
     sta tmp5
     lda #$07
     sta tmp3

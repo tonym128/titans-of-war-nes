@@ -36,6 +36,8 @@ MMC5_RAM_PRO1 = $5102
 MMC5_RAM_PRO2 = $5103
 MMC5_EX_MODE  = $5104   ; 1 = ExGrafix, 2 = CPU RAM (only while the PPU is off)
 MMC5_NT_MAP   = $5105
+MMC5_FILL_TILE = $5106
+MMC5_FILL_ATTR = $5107
 MMC5_PRG_RAM  = $5113
 MMC5_PRG_8000 = $5114
 MMC5_PRG_A000 = $5115
@@ -257,6 +259,21 @@ p_pose_t:       .res 1
 e_pose_t:       .res 1
 e_unit:         .res 1
 new_row:        .res 1
+; cover dash camera pan (see fight_move)
+mv_dir:         .res 1      ; 0 left, 1 right, 2 forward, 3 back
+mv_t:           .res 1
+pan_x:          .res 2      ; signed: picture shift right
+pan_y:          .res 2      ; signed: picture shift down
+p_dx:           .res 1      ; signed offsets for Varro's sprite block
+p_dy:           .res 1
+split_mode:     .res 1      ; 0 = X-only scroller split, 1 = full XY split
+nx_x:           .res 1      ; next frame's XY split, copied by the NMI
+nx_y:           .res 1
+nx_nt:          .res 1
+nx_lo:          .res 1
+sp_y:           .res 1      ; live XY split (read by the IRQ)
+sp_nt:          .res 1
+sp_lo:          .res 1
 new_col:        .res 1
 mask_buf:       .res 4
 tile_base:      .res 1
