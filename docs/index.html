@@ -45,8 +45,8 @@
 </header>
 
 <div class="marquee" aria-hidden="true"><div>
-  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
-  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
+  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Camera-whip cover dashes</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
+  <span>Over the shoulder</span><b>★</b><span>Ten champions</span><b>★</b><span>Eight weapons</span><b>★</b><span>Three arenas</span><b>★</b><span>27 pre-rendered camera views</span><b>★</b><span>Hero sprite 56×112</span><b>★</b><span>Headshots ×2</span><b>★</b><span>Camera-whip cover dashes</span><b>★</b><span>Sword parries</span><b>★</b><span>MMC5 ExGrafix</span><b>★</b>
 </div></div>
 
 <main id="main">
@@ -108,7 +108,8 @@
   <div class="moves">
     <article class="move reveal"><div class="pad">B</div><h3>Pop out</h3><p>Hold <kbd>B</kbd> to rise from cover and aim. The crosshair is yours to drive with the D-pad, and so are the bullets coming back.</p></article>
     <article class="move reveal"><div class="pad">A</div><h3>Fire</h3><p>Tap <kbd>A</kbd> to shoot. Every weapon has its own travel time, spread and cooldown. Headshots do double damage.</p></article>
-    <article class="move reveal"><div class="pad">✚</div><h3>Dash</h3><p>In cover, the D-pad sprints you to the next block, wall or log: left, right, up the field or back. There are nine cover spots in every arena.</p></article>
+    <article class="move reveal"><div class="pad">◀▶</div><h3>Shuffle</h3><p>Hold left or right to crouch-walk along your cover, then pop out from wherever you stop.</p></article>
+    <article class="move reveal"><div class="pad">✚</div><h3>Dash</h3><p>Double-tap left or right, or press up or down, and the camera whips with you as you sprint to the next block, wall or log. There are nine cover spots in every arena.</p></article>
     <article class="move reveal"><div class="pad">A</div><h3>Blind fire</h3><p>Shoot without looking. Half damage and wild spread, but you never leave cover.</p></article>
     <article class="move reveal"><div class="pad">⚔</div><h3>Parry</h3><p>The sword cuts down a charging champion and knocks bullets out of the air mid-swing.</p></article>
     <article class="move reveal"><div class="pad">SEL</div><h3>Swap</h3><p>SELECT cycles weapons. Every arena unlocks more of them, from axes up to a gatling gun.</p></article>
@@ -174,7 +175,7 @@
   </div>
   <div class="views reveal">
     <h3>Nine camera positions per arena</h3>
-    <p>Every cover spot is its own full-screen pre-rendered 3D view, so dashing between cover actually moves the camera. All nine views of the desert:</p>
+    <p>Every cover spot is its own full-screen pre-rendered 3D view, so dashing between cover actually moves the camera. The dash itself is a camera whip: the old view swings away while Varro sprints, the new one swings in. Sideways moves pan sideways, and forward and back moves stream along the lane's perspective, using a mid-frame scroll split and MMC5 fill nametables. All nine views of the desert:</p>
     <img src="img/arena1_grid.png" width="768" height="720" alt="Nine pre-rendered views of the Glass Desert" loading="lazy">
   </div>
 </section>
@@ -207,7 +208,7 @@
       <a class="btn ghost" href="https://github.com/tonym128/titans-of-war-nes">Source on GitHub</a>
       <p class="rel">Release notes and every version: <a href="https://github.com/tonym128/titans-of-war-nes/releases">GitHub releases</a></p>
       <dl class="controls">
-        <dt>B (hold)</dt><dd>Aim</dd><dt>A</dt><dd>Fire / blind fire</dd><dt>D-pad</dt><dd>Crosshair / dash</dd><dt>SELECT</dt><dd>Next weapon</dd><dt>START</dt><dd>Skip story, continue</dd>
+        <dt>B (hold)</dt><dd>Aim</dd><dt>A</dt><dd>Fire / blind fire</dd><dt>D-pad</dt><dd>Aim the crosshair</dd><dt>Hold ◀ ▶</dt><dd>Shuffle along cover</dd><dt>Double-tap ◀ ▶ / ▲ ▼</dt><dd>Dash to the next cover</dd><dt>SELECT</dt><dd>Next weapon</dd><dt>START</dt><dd>Skip story, continue</dd>
       </dl>
     </div>
   </div>

@@ -13,8 +13,8 @@ Download the ROM from [Releases](https://github.com/tonym128/titans-of-war-nes/r
 ## Play
 
 * **Hold B**: pop out of cover and aim. **D-pad** moves the crosshair, **A** fires.
-* **In cover**: D-pad dashes to the neighbouring cover (left/right, up to advance, down to fall back),
-  **A** blind-fires (inaccurate, half damage).
+* **In cover**: hold left/right to shuffle along the cover. **Double-tap** left/right to dash to the
+  neighbouring cover; **up** advances and **down** falls back. **A** blind-fires (inaccurate, half damage).
 * **SELECT**: next weapon. The **sword** cuts down a charging champion and parries shots mid-swing.
 * Headshots do double damage. Champions hide, peek out to fire bursts, flank to new cover and charge.
 
@@ -48,6 +48,10 @@ make site     # re-record gameplay and rebuild the docs/ website media (~10 min)
   ellipsoids and rounded boxes, ray-marched with numpy and quantised per 8x16 sprite cell.
   Varro is a 56x112 sprite (49 cells) with 23 frames: cover, hit, dash, victory, KO, and an
   aim and fire pose for each of the 8 weapons. Each champion has 8 poses at 4 distance sizes.
+* **Cover dashes** (`fight_move` in `src/fight.s`): a camera whip instead of a fade. A mid-frame
+  XY scroll split under the HUD pans the old view away and the new one in, with MMC5 nametables 1-3
+  in fill mode so everything around the picture is black. Forward/back pans follow the line from
+  the lane's vanishing point through Varro, computed from the renderer's camera.
 * **Story** (`tools/panels.py`, `src/screens.s`): side-cinematic panels with typewriter text
   over a tall-letter demo scroller split off with the MMC5 scanline IRQ.
 
